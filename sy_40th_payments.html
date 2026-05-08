@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SY's 40th — Payment Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --card: #161616;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: #8a6f30;
+    --cream: #f5eed8;
+    --white: #ffffff;
+    --muted: #888;
+    --border: rgba(201,168,76,0.25);
+    --red: #c94c4c;
+    --green: #4caf7d;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 64px 24px 48px;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 70%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 12vw, 86px);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(15px, 3.5vw, 20px);
+    font-style: italic;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+  .hero-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: center;
+    margin: 22px auto 0;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.7s;
+  }
+  .hero-divider::before, .hero-divider::after {
+    content: ''; width: 50px; height: 1px;
+  }
+  .hero-divider::before { background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+  .hero-divider::after { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+  .diamond-icon { color: var(--gold); font-size: 9px; }
+
+
+
+  /* CONTAINER */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 16px 80px;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    text-align: center;
+    padding: 44px 0 24px;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 5vw, 34px);
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .section-header p { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .gold-rule { width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 12px auto 0; }
+
+  /* PAY SECTION */
+  .pay-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .pay-btn-wrap {
+    padding: 28px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #1e1800, #161616);
+  }
+  .pay-toggle-btn {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #000;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 16px 44px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    width: 100%;
+    max-width: 320px;
+  }
+  .pay-toggle-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .pay-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.45s ease;
+  }
+  .pay-details.open { max-height: 600px; }
+
+  .pay-inner {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pay-method {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 16px;
+  }
+  .pay-method-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .pay-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 12px;
+  }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-row-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .pay-row-value { font-size: 14px; color: var(--cream); font-weight: 600; text-align: right; }
+
+  .pay-ref {
+    background: rgba(201,168,76,0.07);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+    padding: 14px 16px;
+  }
+  .pay-ref-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .pay-ref-value {
+    font-size: 14px;
+    color: var(--cream);
+    font-weight: 600;
+  }
+  .pay-ref-example {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .pay-ref-example em { color: var(--gold-light); font-style: normal; }
+
+  /* TABLES */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    width: 100%;
+  }
+
+  /* Mobile card layout for owing table */
+  .card-list { display: flex; flex-direction: column; }
+
+  .person-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 12px;
+    transition: background 0.2s;
+  }
+  .person-card:hover { background: rgba(255,255,255,0.03); }
+  .person-card:last-child { border-bottom: none; }
+
+  .person-left { flex: 1; min-width: 0; }
+  .person-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .person-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+    flex-wrap: wrap;
+  }
+  .person-paid {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .person-right { text-align: right; flex-shrink: 0; }
+  .person-owing {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+  }
+  .person-owing-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Table header */
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #1e1800, #161616);
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header span {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Sorted cards */
+  .sorted-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 12px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .sorted-card:hover { opacity: 1; }
+  .sorted-card:last-child { border-bottom: none; }
+  .sorted-name { font-size: 14px; font-weight: 500; color: var(--white); }
+  .sorted-status { font-size: 13px; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+  /* BADGES */
+  .badge-pkg {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-diamond { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #000; }
+  .badge-platinum { background: linear-gradient(135deg, #d0d0d0, #e8e8e8); color: #000; }
+  .badge-gold { background: var(--gold-dim); color: #fff; }
+  .badge-soft { background: #4a7a8a; color: #fff; }
+  .badge-none { background: rgba(255,255,255,0.1); color: var(--muted); border: 1px solid rgba(255,255,255,0.1); }
+
+  .thanks-note {
+    text-align: center;
+    padding: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-style: italic;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, transparent, rgba(201,168,76,0.04));
+  }
+  .footer-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--white); margin-bottom: 6px; }
+  .footer p { font-size: 11px; color: var(--muted); }
+  .footer .gold-text { color: var(--gold); font-weight: 500; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  .sorted-header-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, rgba(76,175,125,0.12), rgba(76,175,125,0.05));
+    border-bottom: 1px solid rgba(76,175,125,0.2);
+  }
+  .sorted-header-row span {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .due-strip {
+    text-align: center;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #1a1500, #0f0d00);
+    border-bottom: 1px solid var(--border);
+  }
+  .due-strip p {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .due-strip strong {
+    color: var(--gold-light);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">The Crossover · Yacht Day</div>
+  <div class="hero-title">SY's 40th</div>
+  <div class="hero-sub">Payment Tracker</div>
+  <div class="hero-divider"><span class="diamond-icon">◆</span></div>
+</div>
+
+<div class="due-strip">
+  <p>Full amount due <strong>16th May or before</strong></p>
+</div>
+
+<div class="container">
+
+  <!-- PAY NOW -->
+  <div class="section-header fade-in">
+    <h2>Pay Now</h2>
+    <p>Tap to see payment details</p>
+    <div class="gold-rule"></div>
+  </div>
+
+  <div class="pay-section fade-in">
+    <div class="pay-btn-wrap">
+      <button class="pay-toggle-btn" onclick="togglePay(this)">💳 &nbsp;Pay Now</button>
+    </div>
+    <div class="pay-details">
+      <div class="pay-inner">
+        <div class="pay-method">
+          <div class="pay-method-label">🏦 &nbsp;Bank Transfer</div>
+          <div class="pay-row">
+            <span class="pay-row-label">Name</span>
+            <span class="pay-row-value">Simon A Kolo</span>
+          </div>
+          <div class="pay-row">
+            <span class="pay-row-label">Account</span>
+            <span class="pay-row-value">10149130</span>
+          </div>
+          <div class="pay-row">
+            <span class="pay-row-label">BSB</span>
+            <span class="pay-row-value">064-148</span>
+          </div>
+        </div>
+        <div class="pay-method">
+          <div class="pay-method-label">📱 &nbsp;PayID</div>
+          <div class="pay-row">
+            <span class="pay-row-label">Mobile</span>
+            <span class="pay-row-value">0413 814 223</span>
+          </div>
+        </div>
+        <div class="pay-ref">
+          <div class="pay-ref-label">⚠️ &nbsp;Payment reference — important!</div>
+          <div class="pay-ref-value">Your name + Lesssgooo</div>
+          <div class="pay-ref-example">e.g. <em>AmyLesssgooo</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STILL OWING -->
+  <div class="section-header fade-in">
+    <h2>Still Owing</h2>
+    <p>Pay via the button above</p>
+    <div class="gold-rule"></div>
+  </div>
+
+  <div class="table-wrap fade-in">
+    <div class="card-header">
+      <span>Name</span>
+      <span>Total Owing</span>
+    </div>
+    <div class="card-list">
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Flanders</div><div class="person-meta"><span class="badge-pkg badge-platinum">Platinum</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$275</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Nongi</div><div class="person-meta"><span class="badge-pkg badge-platinum">Platinum</span><span class="person-paid">Paid $100</span></div></div>
+        <div class="person-right"><div class="person-owing">$245</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Nayejah</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $100</span></div></div>
+        <div class="person-right"><div class="person-owing">$125</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Sean</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Miranda</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Rebel</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Charlie</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">TJ</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Mary</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Jo</div><div class="person-meta"><span class="badge-pkg badge-platinum">Platinum</span><span class="person-paid">Paid $190</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Owen</div><div class="person-meta"><span class="badge-pkg badge-gold">Gold</span><span class="person-paid">Paid $155</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Ken</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Vee</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Leonard</div><div class="person-meta"><span class="badge-pkg badge-diamond">Diamond</span><span class="person-paid">Paid $150</span></div></div>
+        <div class="person-right"><div class="person-owing">$225</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Syd</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Kath</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Syruss</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Jarrod</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $70</span></div></div>
+        <div class="person-right"><div class="person-owing">$155</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Andy Hill</div><div class="person-meta"><span class="badge-pkg badge-soft">Soft Drink</span><span class="person-paid">Paid $200</span></div></div>
+        <div class="person-right"><div class="person-owing">$65</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Casey</div><div class="person-meta"><span class="badge-pkg badge-platinum">Platinum</span><span class="person-paid">Paid $200</span></div></div>
+        <div class="person-right"><div class="person-owing">$145</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Ads</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $0</span></div></div>
+        <div class="person-right"><div class="person-owing">$225</div><div class="person-owing-label">owing</div></div>
+      </div>
+      <div class="person-card">
+        <div class="person-left"><div class="person-name">Sumher</div><div class="person-meta"><span class="badge-pkg badge-none">No package</span><span class="person-paid">Paid $0</span></div></div>
+        <div class="person-right"><div class="person-owing">$225</div><div class="person-owing-label">owing</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL SORTED -->
+  <div class="section-header fade-in">
+    <h2>All Sorted ✅</h2>
+    <p>These legends are done</p>
+    <div class="gold-rule"></div>
+  </div>
+
+  <div class="table-wrap fade-in">
+    <div class="sorted-header-row">
+      <span>Name</span>
+      <span>Status</span>
+    </div>
+    <div class="card-list">
+      <div class="sorted-card"><div><div class="sorted-name">Amy</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-none">No package</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Sy</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-diamond">Diamond</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Sam</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-platinum">Platinum</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Gabby</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-platinum">Platinum</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Mum</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-none">No package</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Jimmy</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-diamond">Diamond</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Matty Aitken</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-platinum">Platinum</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Victorious</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-gold">Gold</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Jason</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-gold">Gold</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Dara</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-gold">Gold</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Josh</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-none">No package</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Sue</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-none">No package</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+      <div class="sorted-card"><div><div class="sorted-name">Gordon</div><div class="person-meta" style="margin-top:3px"><span class="badge-pkg badge-none">No package</span></div></div><div class="sorted-status">✅ Paid $225</div></div>
+    </div>
+    <div class="thanks-note">Thanks everyone 🤍</div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-title">SY's 40th Yacht Day ◆ The Crossover</div>
+</div>
+
+<script>
+  function togglePay(btn) {
+    const details = btn.closest('.pay-section').querySelector('.pay-details');
+    const isOpen = details.classList.contains('open');
+    details.classList.toggle('open');
+    btn.textContent = isOpen ? '💳  Pay Now' : '✕  Hide Details';
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
